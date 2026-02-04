@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人狼鬼ごっこ</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+button {
+  font-size: 18px;
+  padding: 12px 20px;
+  margin: 10px;
+}
+#role {
+  font-size: 40px;
+  margin: 30px;
+  font-weight: bold;
+}
+.hidden {
+  visibility: hidden;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏃‍♂️ 人狼鬼ごっこ 🐺</h1>
+
+<div id="setup">
+  <p>人数：
+    <input type="number" id="players" value="6" min="1">
+  </p>
+  <p>鬼の数：
+    <input type="number" id="wolves" value="1" min="1">
+  </p>
+  <button onclick="start()">スタート</button>
+</div>
+
+<div id="game" style="display:none;">
+  <button onclick="showRole()">役職を見る</button>
+  <div id="role" class="hidden"></div>
+  <button onclick="nextPerson()" id="nextBtn" style="display:none;">次の人</button>
+</div>
+
+<p id="qr"></p>
+
+<script>
+let roles = [];
+let index = 0;
+
+function start() {
+  const players = Number(document.getElementById("players").value);
+  const wolves = Number(document.getElementById("wolves").value);
+
+  if (wolves >= players) {
+    alert("鬼は人数より少なくしてね！");
+    return;
+  }
+
+  roles = [];
+  for (let i = 0; i < wolves; i++) roles.push("🐺 鬼");
+  for (let i = wolves; i < players; i++) roles.push("🏃 逃走者");
+
+  roles.sort(() => Math.random() - 0.5);
+  index = 0;
+
+  document.getElementById("setup").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  document.getElementById("qr").innerHTML =
+    `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${location.href}"><br>↑共有用QR`;
+}
+
+function showRole() {
+  const roleDiv = document.getElementById("role");
+  const nextBtn = document.getElementById("nextBtn");
+
+  if (index >= roles.length) {
+    roleDiv.textContent = "全員確認完了！";
+    roleDiv.classList.remove("hidden");
+    return;
+  }
+
+  roleDiv.textContent = roles[index];
+  roleDiv.classList.remove("hidden");
+
+  setTimeout(() => {
+    roleDiv.classList.add("hidden");
+    nextBtn.style.display = "inline-block";
+  }, 3000);
+}
+
+function nextPerson() {
+  index++;
+  document.getElementById("nextBtn").style.display = "none";
+}
+</script>
+
+</body>
+</html>
